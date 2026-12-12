@@ -9,19 +9,16 @@ const app = express();
 const SECRET = process.env.JWT_SECRET || 'muuda-see-salajane-voti';
 const COOKIE = { httpOnly: true, sameSite: 'lax' };
 
-// credentials: true lubab brauseril küpsist kaasa saata
 app.use(cors({ origin: 'http://localhost:5173', credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
-// Loob JWT ja paneb selle küpsisesse
 function sendToken(res, userId) {
   const token = jwt.sign({ id: userId }, SECRET, { expiresIn: '1h' });
   res.cookie('jwt', token, { ...COOKIE, maxAge: 60 * 60 * 1000 });
   res.status(201).json({ userId });
 }
 
-// Kaitse: ilma kehtiva tokenita edasi ei pääse
 function requireAuth(req, res, next) {
   try {
     req.user = jwt.verify(req.cookies.jwt, SECRET);
@@ -35,7 +32,6 @@ app.post('/auth/signup', async (req, res) => {
   const { email, password } = req.body || {};
   if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
   const hash = await bcrypt.hash(password, 10);
-  // Kui email on juba olemas, siis rida ei lisata
   const result = await pool.query(
     'INSERT INTO users (email, password) VALUES ($1, $2) ON CONFLICT (email) DO NOTHING RETURNING id',
     [email, hash]
@@ -55,14 +51,12 @@ app.post('/auth/login', async (req, res) => {
   sendToken(res, user.id);
 });
 
-// Frontend küsib siit, kas kasutaja on sisse logitud
 app.get('/auth/authenticate', requireAuth, (req, res) => res.json({ authenticated: true }));
 
 app.get('/auth/logout', (req, res) => {
   res.clearCookie('jwt', COOKIE).json({ message: 'Logged out' });
 });
 
-// Kõik postituste päringud nõuavad sisselogimist
 app.use('/api/posts', requireAuth);
 
 app.get('/api/posts', async (req, res) => {

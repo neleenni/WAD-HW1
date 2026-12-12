@@ -1,6 +1,5 @@
 const { Pool } = require('pg');
 
-// Muuda parool enda PostgreSQL-i omaks. Andmebaas "postit" peab olemas olema.
 const pool = new Pool({
   host: 'localhost',
   port: 5432,

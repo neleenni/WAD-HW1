@@ -19,7 +19,6 @@ const router = createRouter({
   ],
 })
 
-// Protected pages: ask the server whether the JWT is valid
 router.beforeEach(async (to) => {
   if (!to.meta.auth) return true
   try {
