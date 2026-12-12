@@ -1,11 +1,13 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { api } from '../api'
 
 const router = useRouter()
 const email = ref('')
 const password = ref('')
 const submitted = ref(false)
+const serverError = ref('')
 
 const rules = [
   { text: 'Length is at least 8 and less than 15 characters', test: (p) => p.length >= 8 && p.length < 15 },
@@ -27,10 +29,15 @@ const showErrors = computed(
   () => (submitted.value || password.value.length > 0) && failed.value.length > 0,
 )
 
-function onSubmit() {
+async function onSubmit() {
   submitted.value = true
-  if (emailValid.value && failed.value.length === 0) {
+  serverError.value = ''
+  if (!emailValid.value || failed.value.length > 0) return
+  try {
+    await api('/auth/signup', 'POST', { email: email.value.trim(), password: password.value })
     router.push('/')
+  } catch (e) {
+    serverError.value = e.message
   }
 }
 </script>
@@ -50,6 +57,7 @@ function onSubmit() {
         <input id="password" type="password" v-model="password" placeholder="Password" />
       </div>
       <button type="submit">Signup</button>
+      <div v-if="serverError" class="error-box">{{ serverError }}</div>
 
       <div v-if="showErrors" class="error-box">
         <p>The password is not valid -</p>

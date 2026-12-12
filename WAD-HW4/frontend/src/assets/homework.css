@@ -300,3 +300,8 @@ header a.router-link-exact-active { font-weight: 700; text-shadow: 1px 1px 3px #
     width: 300px;
     max-width: 95%;
 }
+/* HW4 */
+.nav-header { justify-content: center; }
+.buttons { display: flex; justify-content: center; align-items: center; gap: 24px; }
+a.post { display: block; }
+.post .post-date { text-align: right; }

@@ -1,20 +1,37 @@
 <script setup>
-import { computed, onMounted } from 'vue'
-import { useStore } from 'vuex'
+import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { api } from '../api'
 import PostItem from '../components/PostItem.vue'
 
-const store = useStore()
-const posts = computed(() => store.getters.allPosts)
+const router = useRouter()
+const posts = ref([])
 
-onMounted(() => store.dispatch('loadPosts'))
+onMounted(async () => {
+  posts.value = await api('/api/posts')
+})
+
+async function logout() {
+  await api('/auth/logout')
+  router.push('/login')
+}
+
+async function deleteAll() {
+  await api('/api/posts', 'DELETE')
+  posts.value = []
+}
 </script>
 
 <template>
   <div class="indexbody">
     <aside></aside>
     <main>
-      <PostItem v-for="p in posts" :key="p.id" :post-id="p.id" />
-      <button class="reset-btn" @click="store.dispatch('resetAllLikes')">Reset likes</button>
+      <button class="reset-btn" @click="logout">Logout</button>
+      <PostItem v-for="p in posts" :key="p.id" :post="p" />
+      <div class="buttons">
+        <button class="reset-btn" @click="router.push('/add')">Add post</button>
+        <button class="reset-btn" @click="deleteAll">Delete all</button>
+      </div>
     </main>
     <aside></aside>
   </div>
