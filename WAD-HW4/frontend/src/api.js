@@ -1,4 +1,3 @@
-// All requests to the back-end go through here; credentials sends the JWT cookie
 export async function api(path, method = 'GET', data) {
   const res = await fetch('http://localhost:3000' + path, {
     method,
